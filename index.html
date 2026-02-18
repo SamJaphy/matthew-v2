@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>见证者 · 马太福音</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Cinzel:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap');
+
+:root {
+  --ink: #1a1209;
+  --parchment: #f5ede0;
+  --gold: #c8973a;
+  --gold-light: #e8b85a;
+  --crimson: #8b2020;
+  --dust: #9b8b70;
+  --sky: #2a4a6b;
+  --sky-light: #7aadcf;
+  --green: #4a7c2a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: #0d0a06;
+  color: var(--parchment);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(1px 1px at 15% 25%, rgba(255,255,220,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 12%, rgba(255,255,220,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 65%, rgba(255,255,220,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 55%, rgba(255,255,220,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 80%, rgba(255,255,220,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 35%, rgba(255,255,220,0.25) 0%, transparent 100%),
+    linear-gradient(180deg, #0d0a06 0%, #100c07 100%);
+  pointer-events: none; z-index: 0;
+}
+
+.screen { display:none; position:relative; z-index:1; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; }
+
+/* ══ INTRO ══ */
+#intro {
+  align-items: center; justify-content: center;
+  text-align: center; padding: 60px 24px;
+}
+.emblem {
+  width:88px; height:88px; border:2px solid var(--gold);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  margin:0 auto 36px; position:relative;
+  animation: pulse 3s ease-in-out infinite;
+}
+.emblem::before { content:'✦'; font-size:30px; color:var(--gold); }
+.emblem::after {
+  content:''; position:absolute; inset:-10px;
+  border:1px solid rgba(200,151,58,0.25); border-radius:50%;
+  animation: pulse 3s ease-in-out infinite 1.2s;
+}
+@keyframes pulse { 0%,100%{opacity:.5;transform:scale(1)} 50%{opacity:1;transform:scale(1.05)} }
+
+.label-series {
+  font-family:'Cinzel',serif; font-size:10px; letter-spacing:6px;
+  color:var(--gold); opacity:.8; margin-bottom:14px;
+}
+.title-main {
+  font-family:'Noto Serif SC',serif;
+  font-size:clamp(40px,9vw,68px); font-weight:700;
+  color:var(--parchment); line-height:1.1; margin-bottom:8px;
+  text-shadow: 0 0 50px rgba(200,151,58,0.25);
+}
+.title-en {
+  font-family:'Cinzel',serif; font-size:13px; letter-spacing:5px;
+  color:var(--gold); margin-bottom:44px;
+}
+.intro-desc {
+  max-width:380px; font-size:14px; line-height:2;
+  color:rgba(245,237,224,0.6); margin-bottom:52px;
+}
+.intro-desc em { color:var(--gold-light); font-style:normal; }
+
+.btn-enter {
+  background:linear-gradient(135deg, var(--gold), #9a6e1a);
+  color:#1a1209; border:none; padding:15px 44px;
+  font-family:'Noto Serif SC',serif; font-size:15px; font-weight:700;
+  border-radius:2px; cursor:pointer; letter-spacing:3px;
+  transition:all .3s; position:relative; overflow:hidden;
+}
+.btn-enter:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(200,151,58,0.35); }
+
+/* ══ MAP ══ */
+.map-topbar {
+  padding:16px 20px; border-bottom:1px solid rgba(200,151,58,0.18);
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(13,10,6,0.85); backdrop-filter:blur(12px);
+  position:sticky; top:0; z-index:100;
+}
+.map-topbar h1 {
+  font-family:'Noto Serif SC',serif; font-size:15px; color:var(--gold); letter-spacing:2px;
+}
+.prog-wrap { display:flex; align-items:center; gap:10px; font-size:11px; color:var(--dust); }
+.prog-bar { width:110px; height:3px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius:2px; transition:width .6s ease; }
+
+.map-body { flex:1; padding:28px 16px 60px; max-width:680px; margin:0 auto; width:100%; }
+
+.act-header {
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:5px;
+  color:var(--gold); opacity:.55; margin:36px 0 14px;
+  display:flex; align-items:center; gap:10px;
+}
+.act-header::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(200,151,58,.25),transparent); }
+
+.ch-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:10px; }
+
+.ch-card {
+  background:rgba(245,237,224,.03); border:1px solid rgba(200,151,58,.13);
+  border-radius:5px; padding:14px 12px; cursor:pointer;
+  transition:all .22s; position:relative; overflow:hidden;
+}
+.ch-card::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(200,151,58,.07) 0%,transparent 55%);
+  opacity:0; transition:opacity .3s;
+}
+.ch-card:hover:not(.locked) { border-color:rgba(200,151,58,.42); transform:translateY(-2px); }
+.ch-card:hover:not(.locked)::before { opacity:1; }
+.ch-card.locked { opacity:.3; cursor:not-allowed; }
+.ch-card.done { border-color:rgba(200,151,58,.45); background:rgba(200,151,58,.07); }
+.ch-card.unlocked-next { border-color:rgba(200,151,58,.35); }
+
+.cn { font-family:'Cinzel',serif; font-size:9px; color:var(--dust); letter-spacing:2px; margin-bottom:5px; }
+.ct { font-family:'Noto Serif SC',serif; font-size:13px; color:var(--parchment); line-height:1.4; margin-bottom:3px; }
+.ctag { font-size:10px; color:var(--dust); opacity:.65; }
+.ci { position:absolute; top:9px; right:10px; font-size:13px; opacity:.55; }
+.done .ci { color:var(--gold); opacity:1; }
+.soon-tag {
+  display:inline-block; background:rgba(200,151,58,.08); border:1px solid rgba(200,151,58,.18);
+  color:var(--dust); font-size:9px; padding:1px 5px; border-radius:2px;
+  letter-spacing:1px; font-family:'Cinzel',serif; margin-top:4px;
+}
+
+/* ══ CHAPTER SCREEN ══ */
+.ch-topbar {
+  padding:14px 18px; border-bottom:1px solid rgba(200,151,58,.14);
+  display:flex; align-items:center; gap:14px;
+  background:rgba(13,10,6,.92); backdrop-filter:blur(12px);
+  position:sticky; top:0; z-index:100;
+}
+.btn-back {
+  background:none; border:1px solid rgba(200,151,58,.28); color:var(--gold);
+  padding:6px 13px; font-size:11px; font-family:'Noto Sans SC',sans-serif;
+  cursor:pointer; border-radius:2px; transition:all .2s; letter-spacing:1px;
+  white-space:nowrap;
+}
+.btn-back:hover { background:rgba(200,151,58,.1); }
+.ch-topbar-title { font-family:'Noto Serif SC',serif; font-size:14px; color:var(--parchment); flex:1; }
+.ch-topbar-num { font-family:'Cinzel',serif; font-size:10px; color:var(--dust); letter-spacing:2px; white-space:nowrap; }
+
+.ch-body { flex:1; max-width:720px; margin:0 auto; width:100%; padding:36px 16px 80px; }
+
+/* Section label */
+.sec-label {
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:4px;
+  color:var(--gold); opacity:.65; margin-bottom:12px; text-transform:uppercase;
+}
+
+/* ── PERSPECTIVE PICKER ── */
+.pov-section { margin-bottom:36px; }
+.pov-row { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+@media(min-width:480px){ .pov-row { grid-template-columns:repeat(4,1fr); } }
+.pov-btn {
+  background:rgba(245,237,224,.03); border:1px solid rgba(200,151,58,.18);
+  border-radius:4px; padding:12px 8px; text-align:center; cursor:pointer;
+  transition:all .22s; color:var(--parchment);
+}
+.pov-btn:hover { border-color:rgba(200,151,58,.45); background:rgba(200,151,58,.06); }
+.pov-btn.sel { border-color:var(--gold); background:rgba(200,151,58,.11); }
+.pov-icon { font-size:22px; display:block; margin-bottom:5px; }
+.pov-name { font-family:'Noto Serif SC',serif; font-size:12px; display:block; }
+.pov-role { font-size:10px; color:var(--dust); display:block; margin-top:2px; line-height:1.4; }
+
+/* ── SCENE CARD ── */
+.scene-section { margin-bottom:32px; }
+.scene-card {
+  background:rgba(245,237,224,.025); border:1px solid rgba(200,151,58,.13);
+  border-radius:6px; overflow:hidden;
+}
+.scene-loc {
+  padding:9px 18px; background:rgba(200,151,58,.07);
+  border-bottom:1px solid rgba(200,151,58,.1);
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--gold); opacity:.75;
+}
+.scene-text {
+  padding:22px 20px; font-family:'Noto Serif SC',serif;
+  font-size:15px; line-height:2.05; color:rgba(245,237,224,.82);
+}
+.scene-text p { margin-bottom:14px; }
+.scene-text p:last-child { margin-bottom:0; }
+.hl { color:var(--gold-light); border-bottom:1px solid rgba(232,184,90,.35); }
+.tension-block {
+  background:rgba(139,32,32,.1); border-left:2px solid var(--crimson);
+  padding:12px 16px; margin:14px 0; font-size:13px;
+  color:rgba(245,237,224,.72); font-style:italic; line-height:1.8;
+}
+
+/* ── SCRIPTURE BLOCK ── */
+.scripture-section { margin-bottom:32px; }
+.scripture-card {
+  background:rgba(26,18,9,.6); border:1px solid rgba(200,151,58,.2);
+  border-radius:6px; overflow:hidden;
+}
+.scripture-topbar {
+  padding:10px 18px; background:rgba(200,151,58,.06);
+  border-bottom:1px solid rgba(200,151,58,.15);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+}
+.scripture-topbar-left { display:flex; align-items:center; gap:10px; }
+.scripture-title { font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--gold); opacity:.8; }
+.pov-indicator {
+  font-size:9px; background:rgba(200,151,58,.12); border:1px solid rgba(200,151,58,.25);
+  color:var(--gold-light); padding:2px 8px; border-radius:2px; letter-spacing:1px;
+  font-family:'Cinzel',serif;
+}
+.legend {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+.legend-item {
+  display:flex; align-items:center; gap:5px;
+  font-size:10px; color:var(--dust);
+}
+.legend-dot {
+  width:8px; height:8px; border-radius:50%; flex-shrink:0;
+}
+.legend-dot.focal { background:var(--gold-light); }
+.legend-dot.related { background:var(--sky-light); }
+
+.scripture-body { padding:20px 20px 24px; }
+
+/* Verse styling */
+.verse-block { margin-bottom:6px; display:flex; gap:0; align-items:flex-start; }
+.verse-num {
+  font-family:'Cinzel',serif; font-size:9px; color:var(--dust);
+  min-width:28px; padding-top:3px; letter-spacing:1px; flex-shrink:0;
+  opacity:.6;
+}
+.verse-text {
+  font-family:'Noto Serif SC',serif; font-size:14.5px; line-height:2;
+  color:rgba(245,237,224,.65); flex:1;
+  transition: color .3s, background .3s;
+}
+
+/* Highlight states */
+.verse-block.focal .verse-num { color:var(--gold); opacity:1; }
+.verse-block.focal .verse-text {
+  color:rgba(245,237,224,.95);
+  background:rgba(200,151,58,.08);
+  padding:2px 8px; border-radius:3px;
+  border-left:2px solid var(--gold);
+  margin-left:-10px; padding-left:8px;
+}
+.verse-block.related .verse-num { color:var(--sky-light); opacity:.8; }
+.verse-block.related .verse-text {
+  color:rgba(245,237,224,.82);
+}
+.verse-block.dimmed .verse-text { color:rgba(245,237,224,.35); }
+
+/* Section divider in scripture */
+.scripture-section-title {
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px;
+  color:var(--dust); opacity:.5; margin:20px 0 10px;
+  padding-bottom:6px; border-bottom:1px solid rgba(200,151,58,.1);
+}
+
+/* Inline note tooltip trigger */
+.note-trigger {
+  display:inline-block; color:var(--gold); cursor:pointer;
+  font-size:10px; vertical-align:super; margin-left:1px;
+  font-family:'Cinzel',serif;
+}
+
+/* ── TENSION ── */
+.tension-section { margin-bottom:32px; }
+.tension-card {
+  border:1px solid rgba(200,151,58,.28); border-radius:6px; overflow:hidden;
+  background:rgba(200,151,58,.03);
+}
+.tension-head {
+  padding:13px 20px; background:rgba(200,151,58,.08);
+  border-bottom:1px solid rgba(200,151,58,.18);
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--gold);
+}
+.tension-q {
+  padding:20px 20px 6px; font-family:'Noto Serif SC',serif;
+  font-size:16px; line-height:1.75; color:var(--parchment);
+}
+.tension-opts { padding:12px 20px 20px; display:flex; flex-direction:column; gap:8px; }
+.t-opt {
+  background:rgba(245,237,224,.03); border:1px solid rgba(245,237,224,.09);
+  border-radius:4px; padding:12px 15px; cursor:pointer;
+  font-family:'Noto Sans SC',sans-serif; font-size:13px;
+  color:rgba(245,237,224,.75); text-align:left; transition:all .2s; line-height:1.65;
+}
+.t-opt:hover { border-color:var(--gold); background:rgba(200,151,58,.07); color:var(--parchment); }
+.t-opt.chosen { border-color:var(--gold); background:rgba(200,151,58,.11); color:var(--parchment); }
+.tension-reveal {
+  display:none; padding:16px 20px 20px;
+  border-top:1px solid rgba(200,151,58,.18); animation:fadeUp .4s ease;
+}
+.tension-reveal.show { display:block; }
+.reveal-text {
+  font-size:13px; line-height:1.95; color:rgba(245,237,224,.72);
+  font-family:'Noto Serif SC',serif;
+}
+.reveal-text strong { color:var(--sky-light); font-weight:500; }
+
+/* ── THEOLOGY ── */
+.theo-section { margin-bottom:32px; }
+.theo-card {
+  background:rgba(42,74,107,.12); border:1px solid rgba(42,74,107,.4);
+  border-radius:6px; overflow:hidden;
+}
+.theo-head {
+  padding:12px 20px; background:rgba(42,74,107,.18);
+  border-bottom:1px solid rgba(42,74,107,.3);
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px;
+  color:var(--sky-light); display:flex; align-items:center; gap:8px;
+}
+.theo-body {
+  padding:20px; font-size:13px; line-height:1.95;
+  color:rgba(245,237,224,.68);
+}
+.theo-body strong { color:var(--sky-light); font-weight:500; }
+.theo-voices {
+  margin-top:16px; padding-top:14px;
+  border-top:1px solid rgba(42,74,107,.28);
+  display:flex; flex-direction:column; gap:10px;
+}
+.voice {
+  font-size:12px; color:rgba(245,237,224,.52); line-height:1.75;
+}
+.voice cite { color:var(--sky-light); font-style:normal; font-size:11px; }
+
+/* ── UNLOCK ── */
+.unlock-banner {
+  background:linear-gradient(135deg,rgba(200,151,58,.12) 0%,rgba(200,151,58,.04) 100%);
+  border:1px solid rgba(200,151,58,.35); border-radius:6px;
+  padding:20px; text-align:center; margin-bottom:28px;
+  animation:glow 2.5s ease-in-out infinite;
+}
+@keyframes glow { 0%,100%{box-shadow:0 0 0 rgba(200,151,58,0)} 50%{box-shadow:0 0 22px rgba(200,151,58,.18)} }
+.unlock-ico { font-size:28px; display:block; margin-bottom:8px; }
+.unlock-title { font-family:'Noto Serif SC',serif; font-size:15px; color:var(--gold-light); margin-bottom:5px; }
+.unlock-desc { font-size:12px; color:var(--dust); line-height:1.65; }
+
+.btn-complete {
+  width:100%; background:linear-gradient(135deg,var(--gold),#9a6e1a);
+  color:#1a1209; border:none; padding:16px;
+  font-family:'Noto Serif SC',serif; font-size:15px; font-weight:700;
+  border-radius:4px; cursor:pointer; letter-spacing:2px; transition:all .3s;
+}
+.btn-complete:hover { transform:translateY(-1px); box-shadow:0 6px 24px rgba(200,151,58,.38); }
+.btn-complete.done-state { background:linear-gradient(135deg,var(--green),#2a5c1a); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation:fadeUp .45s ease forwards; }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-thumb { background:rgba(200,151,58,.28); border-radius:2px; }
+
+/* Back to top button */
+.back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 48px;
+  height: 48px;
+  background: rgba(200,151,58,0.9);
+  border: 1px solid rgba(200,151,58,0.5);
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  z-index: 999;
+  backdrop-filter: blur(8px);
+}
+.back-to-top.show {
+  display: flex;
+}
+.back-to-top:hover {
+  background: rgba(200,151,58,1);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(200,151,58,0.4);
+}
+.back-to-top::before {
+  content: '↑';
+  font-size: 20px;
+  color: #1a1209;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO ══ -->
+<div id="intro" class="screen active">
+  <div class="emblem"></div>
+  <div class="label-series">见证者 · The Witness</div>
+  <h1 class="title-main">马太福音</h1>
+  <div class="title-en">GOSPEL OF MATTHEW</div>
+  <p class="intro-desc">
+    公元一世纪，一个木匠的儿子开始在加利利行走。<br>
+    他说的话让人无法置之不理——<br>
+    <em>你将以谁的眼睛，见证这一切？</em>
+  </p>
+  <button class="btn-enter" onclick="goMap()">进入 ›</button>
+</div>
+
+<!-- ══ MAP ══ -->
+<div id="map-screen" class="screen">
+  <div class="map-topbar">
+    <h1>马太福音 · 28章</h1>
+    <div class="prog-wrap">
+      <span id="prog-txt">0 / 28</span>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="map-body" id="map-body"></div>
+</div>
+
+<!-- ══ CHAPTER ══ -->
+<div id="ch-screen" class="screen">
+  <div class="ch-topbar">
+    <button class="btn-back" onclick="goMap()">← 地图</button>
+    <div class="ch-topbar-title" id="ch-top-title"></div>
+    <div class="ch-topbar-num" id="ch-top-num"></div>
+  </div>
+  <div class="ch-body" id="ch-body"></div>
+</div>
+
+<!-- Back to top button -->
+<div class="back-to-top" id="back-to-top" onclick="scrollToTop()"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// COMPLETE SCRIPTURE DATA - Matthew 1 & 2 (CUV 和合本)
+// ══════════════════════════════════════════════════════
+const SCRIPTURE = {
+  1: {
+    sections: [
+      {
+        title: '耶稣基督的家谱',
+        verses: [
+          { v:1,  t:'亚伯拉罕的后裔、大卫的子孙耶稣基督的家谱：' },
+          { v:2,  t:'亚伯拉罕生以撒，以撒生雅各，雅各生犹大和他的弟兄，' },
+          { v:3,  t:'犹大从他玛氏生法勒斯和谢拉，法勒斯生希斯仑，希斯仑生亚兰，' },
+          { v:4,  t:'亚兰生亚米拿达，亚米拿达生拿顺，拿顺生撒门，' },
+          { v:5,  t:'撒门从喇合氏生波阿斯，波阿斯从路得氏生俄备得，俄备得生耶西，' },
+          { v:6,  t:'耶西生大卫王。大卫从乌利亚的妻子生所罗门，' },
+          { v:7,  t:'所罗门生罗波安，罗波安生亚比雅，亚比雅生亚撒，' },
+          { v:8,  t:'亚撒生约沙法，约沙法生约兰，约兰生乌西雅，' },
+          { v:9,  t:'乌西雅生约坦，约坦生亚哈斯，亚哈斯生希西家，' },
+          { v:10, t:'希西家生玛拿西，玛拿西生亚们，亚们生约西亚，' },
+          { v:11, t:'百姓被迁到巴比伦的时候，约西亚生耶哥尼雅和他的弟兄。' },
+          { v:12, t:'迁到巴比伦之后，耶哥尼雅生撒拉铁，撒拉铁生所罗巴伯，' },
+          { v:13, t:'所罗巴伯生亚比玉，亚比玉生以利亚敬，以利亚敬生亚所，' },
+          { v:14, t:'亚所生撒督，撒督生亚金，亚金生以律，' },
+          { v:15, t:'以律生以利亚撒，以利亚撒生马但，马但生雅各，' },
+          { v:16, t:'雅各生约瑟，就是马利亚的丈夫。那称为基督的耶稣，是从马利亚生的。' },
+          { v:17, t:'这样，从亚伯拉罕到大卫，共有十四代；从大卫到迁至巴比伦的时候，共有十四代；从迁至巴比伦的时候到基督，共有十四代。' },
+        ]
+      },
+      {
+        title: '耶稣基督降生的记录',
+        verses: [
+          { v:18, t:'耶稣基督降生的事，记在下面。他母亲马利亚已经许配了约瑟，还没有迎娶，马利亚就从圣灵怀了孕。' },
+          { v:19, t:'她丈夫约瑟是个义人，不愿意明明地羞辱她，想要暗暗地把她休了。' },
+          { v:20, t:'正思念这事的时候，有主的使者向他梦中显现，说：大卫的子孙约瑟，不要怕，只管娶过你的妻子马利亚来，因她所怀的孕，是从圣灵来的。' },
+          { v:21, t:'她将要生一个儿子，你要给他起名叫耶稣，因他要将自己的百姓从罪恶里救出来。' },
+          { v:22, t:'这一切的事，是要应验主藉先知所说的话：' },
+          { v:23, t:'必有童女怀孕生子，人要称他的名为以马内利。（以马内利翻出来，就是神与我们同在。）' },
+          { v:24, t:'约瑟醒了，起来，就遵着主使者的吩咐，把妻子娶过来；' },
+          { v:25, t:'只是没有和她同房，等她生了儿子（有古卷：等她生了头胎儿子），就给他起名叫耶稣。' },
+        ]
+      }
+    ]
+  },
+  2: {
+    sections: [
+      {
+        title: '博士来拜',
+        verses: [
+          { v:1,  t:'当希律王的时候，耶稣生在犹太的伯利恒。有几个博士从东方来到耶路撒冷，说：' },
+          { v:2,  t:'那生下来作犹太人之王的在哪里？我们在东方看见他的星，特来拜他。' },
+          { v:3,  t:'希律王听见了，就心里不安；耶路撒冷合城的人也都不安。' },
+          { v:4,  t:'他就召齐了祭司长和民间的文士，问他们说：基督当生在何处？' },
+          { v:5,  t:'他们回答说：在犹太的伯利恒。因为有先知记着，说：' },
+          { v:6,  t:'犹大地的伯利恒啊，你在犹大诸城中，并不是最小的；因为将来有一位君王，要从你那里出来，牧养我以色列民。' },
+          { v:7,  t:'希律暗暗地召了博士来，细问那星是什么时候出现的，' },
+          { v:8,  t:'就差他们往伯利恒去，说：你们去仔细寻访那小孩子，寻到了，就来报信，我也好去拜他。' },
+          { v:9,  t:'他们听见王的话，就去了。在东方所看见的那星，忽然在他们前头行，直行到小孩子的地方，就在上头停住了。' },
+          { v:10, t:'他们看见那星，就大大地欢喜；' },
+          { v:11, t:'进了房子，看见小孩子和他母亲马利亚，就俯伏拜那小孩子，揭开宝盒，拿黄金、乳香、没药为礼物献给他。' },
+          { v:12, t:'博士受了神的启示，不要回去见希律，就从另一条路回本地去了。' },
+        ]
+      },
+      {
+        title: '往埃及逃避',
+        verses: [
+          { v:13, t:'他们去后，有主的使者向约瑟梦中显现，说：起来，带着小孩子同他母亲逃往埃及，住在那里，等我吩咐你；因为希律必寻找小孩子，要除灭他。' },
+          { v:14, t:'约瑟就起来，夜间带着小孩子和他母亲往埃及去，' },
+          { v:15, t:'住在那里，直到希律死了。这是要应验主藉先知所说的话，说：我从埃及召出我的儿子来。' },
+        ]
+      },
+      {
+        title: '希律杀婴',
+        verses: [
+          { v:16, t:'希律见自己被博士愚弄，就大大发怒，差人将伯利恒城里，并四境所有的男孩，照着他向博士仔细查问的时候，把两岁以里的都杀尽了。' },
+          { v:17, t:'这就应了先知耶利米的话，说：' },
+          { v:18, t:'在拉玛听见号啕大哭的声音，是拉结哭她儿女，不肯受安慰，因为他们都死了。' },
+        ]
+      },
+      {
+        title: '从埃及归回',
+        verses: [
+          { v:19, t:'希律死了以后，有主的使者在埃及向约瑟梦中显现，说：' },
+          { v:20, t:'起来，带着小孩子和他母亲往以色列地去，因为寻索小孩子命的人，已经死了。' },
+          { v:21, t:'约瑟就起来，把小孩子和他母亲带到以色列地去；' },
+          { v:22, t:'只因听见亚基老接着他父希律作了犹太王，就怕往那里去，又在梦中得了神的指示，便往加利利境内去了，' },
+          { v:23, t:'到了一座城，名叫拿撒勒，就住在那里。这是要应验先知所说，他将称为拿撒勒人的话了。' },
+        ]
+      }
+    ]
+  }
+};
+
+// ══════════════════════════════════════════════════════
+// PERSPECTIVES — verse-level focal/related mapping
+// ══════════════════════════════════════════════════════
+const POVS = {
+  1: [
+    {
+      id:'genealogy', icon:'📜', name:'家谱的读者', role:'犹太会众的眼光',
+      focal:[1,2,3,4,5,6,16,17], related:[7,8,9,10,11,12,13,14,15],
+      scene: {
+        loc:'会堂 · 公元80年代',
+        html:`<p>马太的第一批读者是犹太人。他们从孩提时代就背诵家谱，知道弥赛亚必须来自大卫的子孙。</p>
+<p>所以这份家谱不是无聊的流水账，而是一份<span class="hl">身份证明</span>。</p>
+<p>但有些名字很奇怪：家谱里出现了四位女性——他玛、喇合、路得、乌利亚的妻子。她们都是外邦人，或有道德污点。</p>
+<div class="tension-block">马太在第一页就埋下炸弹：弥赛亚的家谱里从来就不只有"干净的人"。神的救赎，从起点就不嫌弃不完整的故事。</div>
+<p>第16节的结构刻意被打破了：前面都是"某人生某人"，唯独这里变成"约瑟，马利亚的丈夫，那称为基督的耶稣是从马利亚生的"——约瑟不是父亲，只是母亲的丈夫。</p>`
+      }
+    },
+    {
+      id:'joseph', icon:'🧑‍🔨', name:'约瑟', role:'未婚夫，义人',
+      focal:[18,19,20,21,24,25], related:[22,23],
+      scene: {
+        loc:'拿撒勒 · 木匠铺',
+        html:`<p>约瑟放下手中的刨子。</p>
+<p>他数了三遍家谱——四十二代，大卫王的血统流在他身上。这理应是骄傲的事。</p>
+<p>但现在，未婚妻的腹部已经开始显怀，而他从未碰过她。</p>
+<div class="tension-block">他脑中只有两个选项：公开休妻，她将承担耻辱，按律法甚至可能被石头打死。或者悄悄休妻，保住她最后的尊严。他选择了后者——这是他能给的最后一点怜悯。</div>
+<p>然后那个梦打断了一切。天使叫他的方式是<span class="hl">"大卫的子孙约瑟"</span>——不是木匠，而是家谱里那个称号。</p>
+<p>他醒来之后，没有追问，没有犹豫，马太用了最简单的五个字：<span class="hl">"就照着行了"</span>。</p>`
+      }
+    },
+    {
+      id:'mary', icon:'👩', name:'马利亚', role:'沉默的见证者',
+      focal:[18,23,25], related:[19,20,21,22,24],
+      scene: {
+        loc:'拿撒勒 · 等待中',
+        html:`<p>她知道没有人会相信她。</p>
+<p>天使、圣灵、神的儿子——这些词在她的舌尖打转，但说出来只换来怜悯或怀疑的眼神。</p>
+<p><span class="hl">她沉默地等待。</span></p>
+<div class="tension-block">注意：马太福音里，马利亚从未开口说过一句话。她的故事是沉默的见证。她的身体是证据，她的等待是信心。</div>
+<p>经文第23节插入的预言是写给读者的，不是写给马利亚的——她不需要先知的文字来相信，她已经在经历那个现实。</p>
+<p>后来约瑟迎娶了她。这也许是她一生中收到过最重的礼物之一。</p>`
+      }
+    },
+    {
+      id:'angel1', icon:'✦', name:'天使的话', role:'神圣信息的核心',
+      focal:[20,21,22,23], related:[18,19,24,25],
+      scene: {
+        loc:'约瑟的梦中',
+        html:`<p>天使的话只有三件事：</p>
+<p><span class="hl">第一，不要怕。</span>这是天使几乎每次显现都说的第一句话。</p>
+<p><span class="hl">第二，告诉他孩子从哪里来</span>——圣灵，不是别人。这是给约瑟的解释，也是给读者的定位。</p>
+<p><span class="hl">第三，告诉他孩子的使命</span>——"将自己的百姓从罪恶里救出来"。名字"耶稣"（יֵשׁוּעַ，Yeshua）本身就是"神拯救"的意思。</p>
+<div class="tension-block">注意天使没有说"救他们脱离罗马"，没有说"建立政治王国"。从第一句话开始，这个救恩的方向就被定义了：不是外部压迫，而是罪恶本身。</div>
+<p>然后是旧约引文——第22-23节的以马内利预言。马太在这里做了全卷书的主题定档：神与我们同在。</p>`
+      }
+    }
+  ],
+  2: [
+    {
+      id:'magi', icon:'⭐', name:'博士', role:'东方的星象学家',
+      focal:[1,2,9,10,11,12], related:[3,4,5,6,7,8],
+      scene: {
+        loc:'耶路撒冷 → 伯利恒',
+        html:`<p>他们不是以色列人，却比以色列人更早找到那孩子。</p>
+<p>马太没有告诉我们名字、人数、甚至国籍。只说：<span class="hl">从东方来的博士</span>。</p>
+<p>第11节写他们进的是"房子"，不是马槽——那时大约已过了几个月甚至两年。他们带来三样礼物：黄金、乳香、没药。</p>
+<div class="tension-block">历代神学家注意到礼物的隐喻：黄金献给君王，乳香献给祭司，没药用于葬礼。三样礼物像是三条叙事线的预告——他是王，是祭司，也将死亡。</div>
+<p>第12节：神没有让他们回去见希律。他们选择了另一条路——这是全书第一次有人因为神的启示，拒绝了世俗权力的要求。</p>`
+      }
+    },
+    {
+      id:'herod', icon:'👑', name:'希律王', role:'恐惧的权力者',
+      focal:[1,3,4,7,8,16,17], related:[5,6,9,10,11,12],
+      scene: {
+        loc:'耶路撒冷 · 王宫',
+        html:`<p>当希律听见"有一个犹太人的王降生了"，圣经用了一个字：<span class="hl">不安（ἐταράχθη）</span>。</p>
+<p>这不是好奇，是恐惧。一个年迈的、血腥的王，一生杀过自己的儿子和妻子，他只会把这个消息理解为威胁。</p>
+<p>他的策略精明：召集宗教专家（第4节），表演虔诚（第8节"我也好去拜他"），要求情报，然后杀人。</p>
+<div class="tension-block">第16节的"大大发怒"——这个词在希腊文是θυμόομαι，愤怒到失控的程度。他杀死伯利恒两岁以下所有男孩。这不是权谋，这是恐惧失控后的暴力。</div>
+<p>希律也在"寻找"耶稣——和博士用的是同一个动词。同一个行动，截然不同的目的。马太把这个对比放在那里，不加评论。</p>`
+      }
+    },
+    {
+      id:'joseph2', icon:'🧑‍🔨', name:'约瑟', role:'三次被天使呼召',
+      focal:[13,14,15,19,20,21,22,23], related:[16,17,18],
+      scene: {
+        loc:'伯利恒 → 埃及 → 拿撒勒',
+        html:`<p>第二章里约瑟被天使叫醒了三次：第13节（逃埃及）、第19节（回以色列）、第22节（往加利利）。</p>
+<p>每一次，他的回应都一样——<span class="hl">起来，就去。</span></p>
+<div class="tension-block">注意第14节："约瑟就起来，夜间带着小孩子和他母亲往埃及去"——是夜间。不是等到天亮，不是打包行李，是当晚就出发。</div>
+<p>约瑟在整卷马太福音里一句话都没有说过。他的故事是行动，不是言语。</p>
+<p>第15节和第23节的旧约引文是马太写给读者的神学注脚，不是约瑟当时知道的——他只是照吩咐行事，不知道自己正在"应验预言"。这或许是信心最诚实的样子。</p>`
+      }
+    },
+    {
+      id:'mothers', icon:'💔', name:'伯利恒的母亲', role:'哭声中的见证',
+      focal:[16,17,18], related:[1,2,3,13,14,15],
+      scene: {
+        loc:'伯利恒 · 哭声',
+        html:`<p>希律的命令下达：杀死伯利恒两岁以下的所有男孩。</p>
+<p>马太在这里没有跳过，没有解释，没有说"但神有美好旨意"。他引用了耶利米书，让那哭声占满整段经文。</p>
+<p><span class="hl">"拉结哭她儿女，不肯受安慰，因为他们都死了。"</span></p>
+<div class="tension-block">这是马太刻意放在福音书里的一道裂缝——神保护了耶稣，却没有保护伯利恒的孩子。这个张力没有被解决。马太让它就这样留在那里，让读者感受到：救赎所在的世界有多破碎。</div>
+<p>这段经文对于今天正在经历失去的读者，也许比任何"安慰"都更诚实：神的书里也有不被合理化的哭声。</p>`
+      }
+    }
+  ]
+};
+
+// ══════════════════════════════════════════════════════
+// TENSION & THEOLOGY DATA
+// ══════════════════════════════════════════════════════
+const EXTRAS = {
+  1: {
+    tension: {
+      q: '约瑟选择"暗暗地"休妻——这是一种怜悯，还是一种逃避？如果你是约瑟，在梦之前你会怎么做？',
+      opts: [
+        '公开休妻——哪怕她受苦，至少是诚实面对',
+        '悄悄休妻——像约瑟，先保护她，代价自己承担',
+        '我会等，给自己和她更多时间',
+        '这件事没有好答案，只有代价不同的答案'
+      ],
+      reveal: `约瑟的选择让历代读者着迷。<strong>奥古斯丁</strong>认为他是"义人"（צַדִּיק）的典范——义人不是从不挣扎，而是在挣扎中仍然寻求对他人的保护。<br><br><strong>加尔文</strong>则注意到：约瑟遵从天使，但圣经没有说他"理解了"，只说他"照吩咐行了"。<strong>信心不总是理解之后才行动的。</strong><br><br>第19节用了一个词描述约瑟：δίκαιος（公义的人）。这个词在旧约里是对人最高的道德评价之一，不是因为他完美，而是因为他在困境里仍选择了对他人的善。`
+    },
+    theology: {
+      title: '以马内利——全卷书的框架',
+      body: `马太在第一章末引用以赛亚书7:14：<strong>"必有童女怀孕生子，人要称他的名为以马内利。"</strong><br><br>这个名字是整卷马太福音的首尾框架：第1章"神与我们同在"，最后一章28:20耶稣说"我就常与你们同在，直到世界的末了"——<strong>首尾呼应</strong>。<br><br>马太想说的不是一个神学命题，而是一个叙事事实：神没有远远地管理世界，他进入了约瑟的木匠铺，进入了马利亚的沉默，进入了人类混乱的历史。<br><br>家谱里那四位"不完美的女性"——他玛、喇合、路得、拔示巴——已经在暗示这个模式：<strong>以马内利，不只降临在干净的地方。</strong>`,
+      voices: [
+        { cite:'奥古斯丁', text:'神降卑为人，不是因为人够格，而是因为人需要。这是恩典的定义。' },
+        { cite:'巴特（Karl Barth）', text:'道成肉身不是神妥协的行为，而是神本性的完全彰显——神本就是向人敞开的神。' }
+      ]
+    },
+    unlock: { icon:'🌟', title:'解锁：第二章——博士与逃亡', desc:'东方来的博士在寻找这孩子，而希律王也在寻找——目的截然不同。' }
+  },
+  2: {
+    tension: {
+      q: '伯利恒的孩子因为耶稣的降生而被杀害——你如何在信仰里容纳这件事？',
+      opts: [
+        '这是堕落世界的代价，不是神的失职',
+        '我无法接受一个"允许"婴孩被杀的神',
+        '我不知道——但马太没有回避它，我也不该跳过',
+        '这让我更明白为什么需要救赎，世界破碎太深'
+      ],
+      reveal: `这是神学上最难回答的问题之一，被称为"神义论"（theodicy）——神既然全善全能，为何允许苦难？<br><br>马太没有给出理论答案。他把伯利恒的哭声放进去，然后继续讲述耶稣的故事。<strong>他似乎在说：福音不是消除苦难的解释，而是进入苦难的同在。</strong><br><br>值得注意的是：耶稣自己后来也成了国家暴力的受害者，也死在权力的命令下。十字架和伯利恒的杀婴之间，有一条叙事线贯穿。<br><br><strong>这个问题值得你带着，而不是急于解决。</strong>`
+    },
+    theology: {
+      title: '"应验"——马太的引经逻辑',
+      body: `第二章里马太引用了三次旧约："从埃及召出我的儿子"（何西阿书11:1）、"拉结哭她儿女"（耶利米书31:15）、"他将称为拿撒勒人"（来源不明确）。<br><br>这种"应验"（πληρόω）不总是字面预言的实现，而是<strong>故事的回响</strong>——以色列出埃及，耶稣也出埃及；拉结哭儿女，伯利恒的母亲也在哭。<br><br>马太把耶稣的故事和以色列的历史叠加，像两张透明胶片重叠：<strong>耶稣是以色列故事的重演与完成，不是凭空降临的神迹。</strong>`,
+      voices: [
+        { cite:'NT Wright', text:'马太的引经方式是"类型学"（typology）：历史事件是模型，耶稣是那个模型的原版和实现。' },
+        { cite:'雷蒙·布朗（Raymond Brown）', text:'马太不是在说旧约预言了这些细节，而是说同一位神在历史里重复着同一个主题：呼召、出埃及、归回。' }
+      ]
+    },
+    unlock: { icon:'🕊️', title:'解锁：第三章——约翰与洗礼', desc:'三十年后，一个声音在旷野呼喊。他是为王铺路的先行者。' }
+  }
+};
+
+// ══════════════════════════════════════════════════════
+// CHAPTER MAP DATA (all 28)
+// ══════════════════════════════════════════════════════
+const CHAPTERS = [
+  {ch:1,act:1,title:'家谱与降生',tag:'身份之谜',icon:'⭐'},
+  {ch:2,act:1,title:'博士与出逃',tag:'危机中的弥赛亚',icon:'🌟'},
+  {ch:3,act:1,title:'约翰与洗礼',tag:'呼声在旷野',icon:'🕊️'},
+  {ch:4,act:1,title:'试探与呼召',tag:'第一次选择',icon:'⚡'},
+  {ch:5,act:2,title:'山上宝训（上）',tag:'天国的逻辑',icon:'⛰️'},
+  {ch:6,act:2,title:'山上宝训（中）',tag:'施舍、祷告、禁食',icon:'🙏'},
+  {ch:7,act:2,title:'山上宝训（下）',tag:'窄门与假先知',icon:'🚪'},
+  {ch:8,act:2,title:'医治与权柄',tag:'他命令风与浪',icon:'🌊'},
+  {ch:9,act:2,title:'罪人与医者',tag:'我来召罪人',icon:'💊'},
+  {ch:10,act:2,title:'差遣十二门徒',tag:'带着代价出发',icon:'👣'},
+  {ch:11,act:3,title:'施洗约翰的疑惑',tag:'你就是那要来的吗',icon:'❓'},
+  {ch:12,act:3,title:'安息日争议',tag:'比殿更大的在这里',icon:'⚔️'},
+  {ch:13,act:3,title:'天国的比喻',tag:'撒种人出去撒种',icon:'🌾'},
+  {ch:14,act:3,title:'五饼二鱼',tag:'五千人的晚餐',icon:'🍞'},
+  {ch:15,act:3,title:'真洁净与外邦妇人',tag:'小狗也吃碎渣',icon:'🐕'},
+  {ch:16,act:3,title:'你说我是谁',tag:'彼得的宣告',icon:'🗝️'},
+  {ch:17,act:4,title:'变像山',tag:'这是我爱子',icon:'✨'},
+  {ch:18,act:4,title:'最大与失丧的',tag:'天国的反转算术',icon:'🐑'},
+  {ch:19,act:4,title:'婚姻与富有的少年',tag:'骆驼穿针眼',icon:'💍'},
+  {ch:20,act:4,title:'葡萄园的工人',tag:'最后的将成最先',icon:'🍇'},
+  {ch:21,act:4,title:'进入耶路撒冷',tag:'荣耀入城',icon:'🌿'},
+  {ch:22,act:4,title:'婚宴的比喻与陷阱',tag:'多次设套',icon:'🎭'},
+  {ch:23,act:4,title:'七重祸',tag:'你们的罪名',icon:'🔥'},
+  {ch:24,act:5,title:'末日的预兆',tag:'你们要警醒',icon:'🌑'},
+  {ch:25,act:5,title:'十个童女与审判',tag:'预备好了吗',icon:'🕯️'},
+  {ch:26,act:5,title:'最后的晚餐与背叛',tag:'难道是我吗',icon:'🍷'},
+  {ch:27,act:5,title:'审判与十字架',tag:'他救了别人',icon:'✝️'},
+  {ch:28,act:5,title:'空坟墓与大使命',tag:'直到世界的末了',icon:'🌅'},
+];
+
+const ACT_LABELS = {
+  1:'卷一 · 弥赛亚降临（第1–4章）',
+  2:'卷二 · 加利利事工（第5–10章）',
+  3:'卷三 · 转折与争战（第11–16章）',
+  4:'卷四 · 耶路撒冷（第17–23章）',
+  5:'卷五 · 受难与复活（第24–28章）'
+};
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+const S = { completed: new Set(), ch: null, pov: null, tensionDone: false };
+
+// ══════════════════════════════════════════════════════
+// SCREENS
+// ══════════════════════════════════════════════════════
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goMap() { renderMap(); show('map-screen'); }
+
+// ══════════════════════════════════════════════════════
+// MAP RENDER
+// ══════════════════════════════════════════════════════
+function renderMap() {
+  const body = document.getElementById('map-body');
+  body.innerHTML = '';
+
+  const acts = {};
+  CHAPTERS.forEach(c => { (acts[c.act] = acts[c.act]||[]).push(c); });
+
+  function unlocked(ch) {
+    if (ch === 1) return true;
+    return S.completed.has(ch-1) || S.completed.has(ch);
+  }
+
+  Object.keys(acts).sort().forEach(act => {
+    const hdr = document.createElement('div');
+    hdr.className = 'act-header';
+    hdr.textContent = ACT_LABELS[act];
+    body.appendChild(hdr);
+
+    const grid = document.createElement('div');
+    grid.className = 'ch-grid';
+
+    acts[act].forEach(({ch, title, tag, icon}) => {
+      const ok = unlocked(ch);
+      const done = S.completed.has(ch);
+      const hasContent = !!(SCRIPTURE[ch] && EXTRAS[ch]);
+
+      const card = document.createElement('div');
+      card.className = `ch-card ${!ok?'locked':''} ${done?'done':''} ${ok&&!done?'unlocked-next':''}`;
+      card.innerHTML = `
+        <div class="cn">第 ${String(ch).padStart(2,'0')} 章</div>
+        <div class="ct">${title}</div>
+        <div class="ctag">${tag}</div>
+        ${!hasContent&&ok?'<div class="soon-tag">即将推出</div>':''}
+        <div class="ci">${done?'✓':(ok?icon:'🔒')}</div>
+      `;
+
+      if (ok && hasContent) card.addEventListener('click', () => openChapter(ch));
+      else if (ok) card.addEventListener('click', () => alert(`第${ch}章「${title}」\n\n完整内容即将推出！`));
+      grid.appendChild(card);
+    });
+    body.appendChild(grid);
+  });
+
+  const done = S.completed.size;
+  document.getElementById('prog-txt').textContent = `${done} / 28`;
+  document.getElementById('prog-fill').style.width = `${done/28*100}%`;
+}
+
+// ══════════════════════════════════════════════════════
+// CHAPTER OPEN
+// ══════════════════════════════════════════════════════
+function openChapter(ch) {
+  S.ch = ch; S.pov = POVS[ch][0].id; S.tensionDone = false;
+  document.getElementById('ch-top-title').textContent = `第${ch}章 · ${CHAPTERS.find(c=>c.ch===ch).title}`;
+  document.getElementById('ch-top-num').textContent = `CH.${String(ch).padStart(2,'0')}`;
+  renderChapter();
+  show('ch-screen');
+}
+
+function renderChapter() {
+  const ch = S.ch;
+  const povData = POVS[ch].find(p => p.id === S.pov);
+  const scripture = SCRIPTURE[ch];
+  const extras = EXTRAS[ch];
+  const done = S.completed.has(ch);
+
+  // Build verse class map
+  const focalSet = new Set(povData.focal);
+  const relatedSet = new Set(povData.related);
+
+  let scriptureHTML = '';
+  scripture.sections.forEach(sec => {
+    scriptureHTML += `<div class="scripture-section-title">${sec.title}</div>`;
+    sec.verses.forEach(({v, t}) => {
+      let cls = 'dimmed';
+      if (focalSet.has(v)) cls = 'focal';
+      else if (relatedSet.has(v)) cls = 'related';
+      scriptureHTML += `
+        <div class="verse-block ${cls}" data-v="${v}">
+          <span class="verse-num">${v}</span>
+          <span class="verse-text">${t}</span>
+        </div>`;
+    });
+  });
+
+  const body = document.getElementById('ch-body');
+  body.innerHTML = `
+    <!-- POV -->
+    <div class="pov-section fade-in">
+      <div class="sec-label">选择你的视角</div>
+      <div class="pov-row">
+        ${POVS[ch].map(p=>`
+          <div class="pov-btn ${p.id===S.pov?'sel':''}" onclick="setPov('${p.id}')">
+            <span class="pov-icon">${p.icon}</span>
+            <span class="pov-name">${p.name}</span>
+            <span class="pov-role">${p.role}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- SCENE -->
+    <div class="scene-section fade-in">
+      <div class="sec-label">场景叙述</div>
+      <div class="scene-card">
+        <div class="scene-loc">📍 ${povData.scene.loc}</div>
+        <div class="scene-text">${povData.scene.html}</div>
+      </div>
+    </div>
+
+    <!-- SCRIPTURE -->
+    <div class="scripture-section fade-in">
+      <div class="sec-label">完整经文 · 和合本</div>
+      <div class="scripture-card">
+        <div class="scripture-topbar">
+          <div class="scripture-topbar-left">
+            <span class="scripture-title">马太福音 第${ch}章</span>
+            <span class="pov-indicator">${povData.icon} ${povData.name}视角</span>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot focal"></div><span>当前视角聚焦</span></div>
+            <div class="legend-item"><div class="legend-dot related"></div><span>相关经节</span></div>
+          </div>
+        </div>
+        <div class="scripture-body">${scriptureHTML}</div>
+      </div>
+    </div>
+
+    <!-- TENSION -->
+    <div class="tension-section fade-in">
+      <div class="tension-card">
+        <div class="tension-head">⚡ 张力时刻</div>
+        <div class="tension-q">${extras.tension.q}</div>
+        <div class="tension-opts">
+          ${extras.tension.opts.map((o,i)=>`
+            <button class="t-opt" onclick="pickTension(${i})">${o}</button>`).join('')}
+        </div>
+        <div class="tension-reveal" id="t-reveal">
+          <div class="reveal-text">${extras.tension.reveal}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THEOLOGY -->
+    <div class="theo-section fade-in">
+      <div class="theo-card">
+        <div class="theo-head">📖 神学注释 · ${extras.theology.title}</div>
+        <div class="theo-body">
+          ${extras.theology.body}
+          <div class="theo-voices">
+            ${extras.theology.voices.map(v=>`
+              <div class="voice"><cite>${v.cite}</cite>：${v.text}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UNLOCK / COMPLETE -->
+    ${!done ? `
+      <div class="unlock-banner fade-in">
+        <span class="unlock-ico">${extras.unlock.icon}</span>
+        <div class="unlock-title">${extras.unlock.title}</div>
+        <div class="unlock-desc">${extras.unlock.desc}</div>
+      </div>
+      <button class="btn-complete" id="btn-done" onclick="completeChapter()">
+        完成本章，解锁下一章 ›
+      </button>
+    ` : `
+      <div class="unlock-banner fade-in">
+        <span class="unlock-ico">✓</span>
+        <div class="unlock-title">本章已完成</div>
+        <div class="unlock-desc">你可以切换视角，重新阅读同一章的不同面向。</div>
+      </div>
+      <button class="btn-complete done-state" onclick="goMap()">返回地图 ›</button>
+    `}
+  `;
+
+  if (S.tensionDone) {
+    document.querySelectorAll('.t-opt').forEach(b => b.classList.remove('chosen'));
+    document.getElementById('t-reveal').classList.add('show');
+  }
+}
+
+function setPov(id) {
+  S.pov = id;
+  renderChapter();
+  setTimeout(() => document.querySelector('.scene-section')?.scrollIntoView({behavior:'smooth',block:'start'}), 80);
+}
+
+function pickTension(idx) {
+  S.tensionDone = true;
+  document.querySelectorAll('.t-opt').forEach((b,i) => b.classList.toggle('chosen', i===idx));
+  const rev = document.getElementById('t-reveal');
+  rev.classList.add('show');
+  setTimeout(() => rev.scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+}
+
+function completeChapter() {
+  S.completed.add(S.ch);
+  const btn = document.getElementById('btn-done');
+  if (btn) { btn.textContent = '✓ 已完成！'; btn.classList.add('done-state'); }
+  setTimeout(goMap, 700);
+}
+
+// Back to top button logic
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('back-to-top');
+  if (btn) {
+    if (window.scrollY > 300) {
+      btn.classList.add('show');
+    } else {
+      btn.classList.remove('show');
+    }
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => show('intro'));
+</script>
+</body>
+</html>
